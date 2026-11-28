@@ -1,0 +1,57 @@
+# fct_orders: description, grain, columns, tests and metadata. Keep the columns in sync with fct_orders.sql.
+version: 2
+models:
+- name: fct_orders
+  description: 'Orders with totals, payment, review and delivery performance.
+
+
+    **Grain:** one row per order_id.
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per order_id
+      materialization: table
+      refresh: full rebuild daily
+      upstream: stg_olist__orders, stg_olist__order_items, stg_olist__order_payments, stg_olist__order_reviews
+  columns:
+  - name: order_id
+    description: Order key.
+    data_tests:
+    - unique
+    - not_null
+  - name: customer_id
+    description: Customer of the order.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_customers')
+          field: customer_id
+  - name: status
+    description: Order status.
+  - name: purchased_at
+    description: When the order was placed.
+    data_tests: &id001
+    - not_null
+  - name: purchase_date
+    description: Purchase date.
+    data_tests: *id001
+  - name: delivered_to_customer_at
+    description: Delivery to the customer.
+  - name: estimated_delivery_at
+    description: Promised delivery date.
+  - name: items
+    description: Number of items (0 for orders without items).
+  - name: items_value
+    description: Sum of item prices (BRL).
+  - name: freight_value
+    description: Sum of freight (BRL).
+  - name: paid_amount
+    description: Sum of payments (BRL).
+  - name: review_score
+    description: Average review score (1-5) when reviewed.
+  - name: delivery_days
+    description: Days from purchase to delivery (null when not delivered).
+  - name: is_late
+    description: Delivered after the promised date (null when not delivered).

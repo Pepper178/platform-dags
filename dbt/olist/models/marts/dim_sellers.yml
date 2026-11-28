@@ -1,0 +1,36 @@
+# dim_sellers: description, grain, columns, tests and metadata. Keep the columns in sync with dim_sellers.sql.
+version: 2
+models:
+- name: dim_sellers
+  description: 'Sellers with location and, when they came through marketing, their acquisition lead.
+
+
+    **Grain:** one row per seller_id.
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per seller_id
+      materialization: table
+      refresh: full rebuild daily
+      upstream: stg_olist__sellers, stg_marketing__closed_deals
+  columns:
+  - name: seller_id
+    description: Seller key.
+    data_tests:
+    - unique
+    - not_null
+  - name: zip_code_prefix
+    description: Zip-code prefix.
+  - name: city
+    description: City.
+  - name: state
+    description: State code (UF).
+  - name: acquisition_mql_id
+    description: Lead the seller was acquired from (null if not via marketing).
+  - name: acquired_at
+    description: When the acquisition deal was won.
+  - name: business_segment
+    description: Segment declared in the acquisition deal.
+  - name: acquired_via_marketing
+    description: True when the seller came through the marketing funnel.

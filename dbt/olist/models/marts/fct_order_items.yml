@@ -1,0 +1,68 @@
+# fct_order_items: description, grain, columns, tests and metadata. Keep the columns in sync with fct_order_items.sql.
+version: 2
+models:
+- name: fct_order_items
+  description: 'Order items with product category, seller and customer location.
+
+
+    **Grain:** one row per order_item_key.
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per order_item_key
+      materialization: table
+      refresh: full rebuild daily
+      upstream: stg_olist__order_items, stg_olist__orders, dim_products, dim_customers
+  columns:
+  - name: order_item_key
+    description: Order item key.
+    data_tests:
+    - unique
+    - not_null
+  - name: order_id
+    description: Order.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fct_orders')
+          field: order_id
+  - name: order_item_id
+    description: Position in the order.
+  - name: product_id
+    description: Product.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_products')
+          field: product_id
+  - name: seller_id
+    description: Seller.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_sellers')
+          field: seller_id
+  - name: customer_id
+    description: Customer of the order.
+    data_tests: &id001
+    - not_null
+  - name: order_status
+    description: Status of the order.
+  - name: purchased_at
+    description: When the order was placed.
+    data_tests: *id001
+  - name: purchase_date
+    description: Purchase date.
+    data_tests: *id001
+  - name: category
+    description: Product category (English).
+  - name: customer_state
+    description: Customer state (UF).
+  - name: price
+    description: Item price (BRL).
+  - name: freight_value
+    description: Item freight (BRL).

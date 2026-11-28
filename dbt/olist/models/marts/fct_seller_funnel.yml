@@ -1,0 +1,60 @@
+# fct_seller_funnel: description, grain, columns, tests and metadata. Keep the columns in sync with fct_seller_funnel.sql.
+version: 2
+models:
+- name: fct_seller_funnel
+  description: 'Marketing funnel per lead: first contact, closed deal and the seller''s first order.
+
+
+    **Grain:** one row per mql_id.
+
+    **Refresh:** incremental, iceberg_upsert on mql_id; upserts every lead daily.
+
+
+    Uses the custom `iceberg_upsert` strategy (macros/iceberg_upsert.sql): rows of leads in the run are deleted
+    and re-inserted, so a lead''s funnel status updates in place.'
+  config:
+    meta:
+      grain: one row per mql_id
+      materialization: incremental, iceberg_upsert on mql_id
+      refresh: upserts every lead daily
+      upstream: stg_marketing__mql, stg_marketing__closed_deals, fct_order_items
+      notes: 'Uses the custom `iceberg_upsert` strategy (macros/iceberg_upsert.sql): rows of leads in the run are
+        deleted and re-inserted, so a lead''s funnel status updates in place.'
+  columns:
+  - name: mql_id
+    description: Lead.
+    data_tests:
+    - unique
+    - not_null
+  - name: first_contact_date
+    description: First contact.
+    data_tests: &id001
+    - not_null
+  - name: origin
+    description: Marketing channel.
+  - name: landing_page_id
+    description: Landing page.
+  - name: seller_id
+    description: Seller created from the lead (null if not won).
+  - name: won_at
+    description: When the deal was won.
+  - name: business_segment
+    description: Segment of the won seller.
+  - name: lead_type
+    description: Lead type.
+  - name: declared_monthly_revenue
+    description: Revenue declared at closing (BRL).
+  - name: first_order_at
+    description: First order received by the seller.
+  - name: seller_orders
+    description: Orders received by the seller so far.
+  - name: is_won
+    description: The lead closed as a seller.
+    data_tests: *id001
+  - name: has_first_order
+    description: The seller has received at least one order.
+    data_tests: *id001
+  - name: days_to_close
+    description: Days from first contact to won deal.
+  - name: days_to_first_order
+    description: Days from won deal to first order.
