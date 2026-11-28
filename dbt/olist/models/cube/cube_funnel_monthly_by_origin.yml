@@ -1,0 +1,41 @@
+# cube_funnel_monthly_by_origin: description, grain, columns, tests and metadata. Keep the columns in sync with cube_funnel_monthly_by_origin.sql.
+version: 2
+models:
+- name: cube_funnel_monthly_by_origin
+  description: 'Monthly marketing funnel by channel: leads, won deals, conversion and speed.
+
+
+    **Grain:** one row per contact_month x origin.
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per contact_month x origin
+      materialization: table
+      refresh: full rebuild daily
+      upstream: fct_seller_funnel
+  columns:
+  - name: cell_key
+    description: 'Surrogate key: contact_month|origin.'
+    data_tests:
+    - unique
+    - not_null
+  - name: contact_month
+    description: First day of the month of first contact.
+    data_tests: &id001
+    - not_null
+  - name: origin
+    description: Marketing channel.
+    data_tests: *id001
+  - name: leads
+    description: Leads with first contact in the month.
+  - name: won
+    description: Leads that closed as sellers.
+  - name: with_first_order
+    description: Won sellers that received at least one order.
+  - name: conversion_rate
+    description: won / leads.
+  - name: avg_days_to_close
+    description: Average days from first contact to won deal.
+  - name: avg_days_to_first_order
+    description: Average days from won deal to first order.
