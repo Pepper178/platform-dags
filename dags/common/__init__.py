@@ -1,1 +1,1 @@
-"""Shared helpers for DAGs (Cosmos config lands here in task 11)."""
+"""Shared building blocks for DAGs in this repo (keep DAG files thin; put reusable code here)."""
