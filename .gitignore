@@ -1,6 +1,8 @@
 __pycache__/
 *.pyc
 .venv/
+.ruff_cache/
 dbt/*/target/
 dbt/*/dbt_packages/
 dbt/*/logs/
+dbt/*/.user.yml

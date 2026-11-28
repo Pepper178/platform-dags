@@ -1,13 +1,65 @@
-# Stub: ruff, DagBag import test, dbt parse/compile, sqlfluff arrive in task 11.
+# PR checks: ruff, sqlfluff, dbt parse and a DagBag import test inside the real Airflow image.
+# `pr-checks` is the required status check (branch protection).
 name: dags-pr
+
 on:
   pull_request:
     branches: [main]
+
 permissions:
   contents: read
+
+env:
+  AIRFLOW_IMAGE: ghcr.io/pepper178/airflow:3.2.2-229591a      # keep in sync with platform-infra values/dev/airflow.yaml
+  PYTHON_IMAGE: ghcr.io/pepper178/python:3.12.16-slim-348f22e
+  RUFF_VERSION: "0.17.6"
+  SQLFLUFF_VERSION: "4.5.0"
+
 jobs:
-  pr-checks:
+  lint:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
-      - run: echo "placeholder checks (task 11)"
+      - name: ruff + sqlfluff
+        run: |
+          docker run --rm -u "$(id -u):0" -e HOME=/tmp -v "$PWD:/repo" -w /repo "$PYTHON_IMAGE" sh -ec "
+            pip -q install --user --no-warn-script-location ruff==$RUFF_VERSION sqlfluff==$SQLFLUFF_VERSION
+            export PATH=\$HOME/.local/bin:\$PATH
+            ruff check dags
+            ruff format --check dags
+            sqlfluff lint dbt/*/models --disable-progress-bar"
+
+  dbt-and-dags:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: dbt parse (every project; no database connection needed)
+        run: |
+          for p in dbt/*/; do
+            echo "== $p"
+            docker run --rm -u "$(id -u):0" -e HOME=/tmp -e DBT_STARROCKS_PASSWORD=ci -v "$PWD:/repo" -w "/repo/$p" \
+              "$AIRFLOW_IMAGE" /opt/dbt-venv/bin/dbt parse --profiles-dir .
+          done
+      - name: DagBag import test
+        run: |
+          docker run --rm -u "$(id -u):0" -e HOME=/tmp -e PYTHONPATH=/repo/dags -e AIRFLOW__CORE__LOAD_EXAMPLES=False \
+            -v "$PWD:/repo" -w /repo "$AIRFLOW_IMAGE" python -c '
+          import sys
+          from airflow.models import DagBag
+          bag = DagBag(dag_folder="dags", include_examples=False)
+          for path, err in bag.import_errors.items():
+              print(f"::error file={path}::{err.splitlines()[-1]}")
+          missing = [d.dag_id for d in bag.dags.values() if not d.doc_md]
+          for dag_id in missing:
+              print(f"::error::DAG {dag_id} has no doc_md (add {dag_id}.md next to the DAG file)")
+          print(f"{len(bag.dags)} DAG(s):", ", ".join(f"{d.dag_id} ({len(d.tasks)} tasks)" for d in bag.dags.values()))
+          sys.exit(1 if bag.import_errors or missing or not bag.dags else 0)'
+
+  pr-checks:
+    needs: [lint, dbt-and-dags]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "lint=${{ needs.lint.result }} dbt-and-dags=${{ needs['dbt-and-dags'].result }}"
+          [ "${{ needs.lint.result }}" = success ] && [ "${{ needs['dbt-and-dags'].result }}" = success ]

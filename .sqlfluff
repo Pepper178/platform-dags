@@ -1,0 +1,17 @@
+[sqlfluff]
+dialect = starrocks
+templater = jinja
+max_line_length = 120
+# rules that fit the house style (lowercase keywords, CTEs, explicit columns). RF02 is off: it misfires on
+# the `{% if is_incremental() %} ... from {{ this }}` subqueries every incremental model has.
+exclude_rules = AM04, ST06, RF04, LT05, RF02
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
