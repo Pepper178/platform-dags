@@ -1,0 +1,45 @@
+# rpt_seller_acquisition: description, grain, columns, tests and metadata. Keep the columns in sync with rpt_seller_acquisition.sql.
+version: 2
+models:
+- name: rpt_seller_acquisition
+  description: 'Seller acquisition per month and segment: deals won, declared revenue, activation.
+
+
+    **Grain:** one row per won_month x business_segment.
+
+    **Refresh:** table; full rebuild daily.
+
+
+    Consumer contract: column names and meaning are stable; add columns rather than changing them.'
+  config:
+    meta:
+      grain: one row per won_month x business_segment
+      materialization: table
+      refresh: full rebuild daily
+      upstream: fct_seller_funnel
+      notes: 'Consumer contract: column names and meaning are stable; add columns rather than changing them.'
+  columns:
+  - name: cell_key
+    description: 'Surrogate key: won_month|business_segment.'
+    data_tests:
+    - unique
+    - not_null
+  - name: won_month
+    description: First day of the month the deals were won.
+    data_tests: &id001
+    - not_null
+  - name: business_segment
+    description: Segment, 'unknown' when missing.
+    data_tests: *id001
+  - name: sellers_won
+    description: Deals won.
+  - name: sellers_active
+    description: Won sellers with at least one order.
+  - name: activation_rate
+    description: sellers_active / sellers_won.
+  - name: avg_declared_monthly_revenue
+    description: Average revenue declared at closing (BRL).
+  - name: avg_days_to_close
+    description: Average days from first contact to won deal.
+  - name: avg_days_to_first_order
+    description: Average days from won deal to first order.

@@ -1,0 +1,40 @@
+# rpt_sales_overview: description, grain, columns, tests and metadata. Keep the columns in sync with rpt_sales_overview.sql.
+version: 2
+models:
+- name: rpt_sales_overview
+  description: 'Monthly sales overview: orders, revenue, ticket, delivery and satisfaction.
+
+
+    **Grain:** one row per purchase_month.
+
+    **Refresh:** table; full rebuild daily.
+
+
+    Consumer contract: column names and meaning are stable; add columns rather than changing them.'
+  config:
+    meta:
+      grain: one row per purchase_month
+      materialization: table
+      refresh: full rebuild daily
+      upstream: fct_orders
+      notes: 'Consumer contract: column names and meaning are stable; add columns rather than changing them.'
+  columns:
+  - name: purchase_month
+    description: First day of the month.
+    data_tests:
+    - unique
+    - not_null
+  - name: orders
+    description: Orders placed (excluding canceled/unavailable).
+  - name: revenue
+    description: Sum of item prices (BRL).
+  - name: avg_order_value
+    description: revenue / orders (BRL).
+  - name: freight
+    description: Sum of freight (BRL).
+  - name: avg_review_score
+    description: Average review score (1-5).
+  - name: avg_delivery_days
+    description: Average days from purchase to delivery.
+  - name: late_delivery_rate
+    description: Share of delivered orders that arrived after the promised date.

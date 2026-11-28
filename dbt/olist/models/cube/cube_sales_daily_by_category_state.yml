@@ -1,0 +1,48 @@
+# cube_sales_daily_by_category_state: description, grain, columns, tests and metadata. Keep the columns in sync with cube_sales_daily_by_category_state.sql.
+version: 2
+models:
+- name: cube_sales_daily_by_category_state
+  description: 'Daily sales by product category and customer state.
+
+
+    **Grain:** one row per purchase_date x category x customer_state.
+
+    **Refresh:** incremental, dynamic_overwrite by purchase month; re-processes the latest purchase month and anything
+    newer.
+
+
+    Canceled and unavailable orders are excluded.'
+  config:
+    meta:
+      grain: one row per purchase_date x category x customer_state
+      materialization: incremental, dynamic_overwrite by purchase month
+      refresh: re-processes the latest purchase month and anything newer
+      upstream: fct_order_items
+      notes: Canceled and unavailable orders are excluded.
+  columns:
+  - name: cell_key
+    description: 'Surrogate key: purchase_date|category|customer_state.'
+    data_tests:
+    - unique
+    - not_null
+  - name: purchase_date
+    description: Day of purchase.
+    data_tests: &id001
+    - not_null
+  - name: category
+    description: Product category (English), 'unknown' when missing.
+    data_tests: *id001
+  - name: customer_state
+    description: Customer state (UF), '??' when missing.
+    data_tests: *id001
+  - name: orders
+    description: Distinct orders.
+  - name: items
+    description: Items sold.
+  - name: revenue
+    description: Sum of item prices (BRL).
+  - name: freight
+    description: Sum of freight (BRL).
+  - name: purchase_month
+    description: First day of the month (partition column).
+    data_tests: *id001
