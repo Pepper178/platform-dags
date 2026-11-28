@@ -1,0 +1,36 @@
+# dim_customers: description, grain, columns, tests and metadata. Keep the columns in sync with dim_customers.sql.
+version: 2
+models:
+- name: dim_customers
+  description: 'Customers with location and coordinates.
+
+
+    **Grain:** one row per customer_id.
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per customer_id
+      materialization: table
+      refresh: full rebuild daily
+      upstream: stg_olist__customers, stg_olist__geolocation
+  columns:
+  - name: customer_id
+    description: Customer key (one per order).
+    data_tests:
+    - unique
+    - not_null
+  - name: customer_unique_id
+    description: Person-level id.
+    data_tests:
+    - not_null
+  - name: zip_code_prefix
+    description: Zip-code prefix.
+  - name: city
+    description: City.
+  - name: state
+    description: State code (UF).
+  - name: latitude
+    description: Average latitude of the zip prefix (null if unknown).
+  - name: longitude
+    description: Average longitude of the zip prefix (null if unknown).

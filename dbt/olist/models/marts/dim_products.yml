@@ -1,0 +1,38 @@
+# dim_products: description, grain, columns, tests and metadata. Keep the columns in sync with dim_products.sql.
+version: 2
+models:
+- name: dim_products
+  description: 'Products with the English category name.
+
+
+    **Grain:** one row per product_id.
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per product_id
+      materialization: table
+      refresh: full rebuild daily
+      upstream: stg_olist__products, stg_olist__product_category_translation
+  columns:
+  - name: product_id
+    description: Product key.
+    data_tests:
+    - unique
+    - not_null
+  - name: category_name_pt
+    description: Category in Portuguese.
+  - name: category
+    description: Category in English; Portuguese or 'unknown' when there is no translation.
+    data_tests:
+    - not_null
+  - name: photos
+    description: Published photos.
+  - name: weight_g
+    description: Weight in grams.
+  - name: length_cm
+    description: Length in cm.
+  - name: height_cm
+    description: Height in cm.
+  - name: width_cm
+    description: Width in cm.
