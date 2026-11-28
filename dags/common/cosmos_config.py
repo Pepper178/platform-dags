@@ -36,4 +36,7 @@ def profile_config(name: str, target: str = "dev") -> ProfileConfig:
 
 
 EXECUTION_CONFIG = ExecutionConfig(execution_mode=ExecutionMode.LOCAL, dbt_executable_path=DBT_EXECUTABLE)
-RENDER_CONFIG = RenderConfig(load_method=LoadMode.DBT_MANIFEST)
+# Tests that reference several models (e.g. `relationships` from a fact to a dimension) get their own task that
+# runs after ALL of those models. Without this, Cosmos attaches such a test to one parent's test task, which then
+# fails on an empty warehouse ("Unknown table") or checks a stale table on later runs.
+RENDER_CONFIG = RenderConfig(load_method=LoadMode.DBT_MANIFEST, should_detach_multiple_parents_tests=True)

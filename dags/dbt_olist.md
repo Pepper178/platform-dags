@@ -1,7 +1,8 @@
 # dbt_olist
 
 Builds the **olist** dbt project (`dbt/olist`) into Iceberg tables in StarRocks catalog **`warehouse`**:
-`stg` → `marts` → `cube` → `rpt`. One Airflow task per dbt model (Cosmos), each followed by that model's tests.
+`stg` → `marts` → `cube` → `rpt`. One Airflow task per dbt model (Cosmos), each followed by that model's tests; a test that references several
+models (e.g. `relationships` from a fact to a dimension) is its own task and runs after all of them.
 
 | | |
 |---|---|
