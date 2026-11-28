@@ -1,0 +1,52 @@
+# stg_olist__order_reviews: description, grain, columns, tests and metadata. Keep the columns in sync with stg_olist__order_reviews.sql.
+version: 2
+models:
+- name: stg_olist__order_reviews
+  description: 'Customer reviews, de-duplicated to one review per order.
+
+
+    **Grain:** one row per review_key (review_id + order_id).
+
+    **Refresh:** incremental, dynamic_overwrite by review month; re-processes the latest review month and anything
+    newer.'
+  config:
+    meta:
+      grain: one row per review_key (review_id + order_id)
+      materialization: incremental, dynamic_overwrite by review month
+      refresh: re-processes the latest review month and anything newer
+      upstream: source raw_olist.order_reviews
+  columns:
+  - name: review_key
+    description: 'Surrogate key: review_id + ''-'' + order_id.'
+    data_tests:
+    - unique
+    - not_null
+  - name: review_id
+    description: Review id (repeats across orders in the source).
+    data_tests: &id001
+    - not_null
+  - name: order_id
+    description: Reviewed order.
+    data_tests: *id001
+  - name: score
+    description: Score 1-5.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+  - name: comment_title
+    description: Optional title (Portuguese).
+  - name: comment_message
+    description: Optional text (Portuguese).
+  - name: created_at
+    description: When the review survey was sent.
+  - name: answered_at
+    description: When the customer answered.
+  - name: review_month
+    description: First day of the review month (partition column).
+    data_tests: *id001

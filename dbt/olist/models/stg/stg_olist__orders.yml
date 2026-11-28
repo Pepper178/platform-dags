@@ -1,0 +1,66 @@
+# stg_olist__orders: description, grain, columns, tests and metadata. Keep the columns in sync with stg_olist__orders.sql.
+version: 2
+models:
+- name: stg_olist__orders
+  description: 'Orders with status and lifecycle timestamps.
+
+
+    **Grain:** one row per order_id.
+
+    **Refresh:** incremental, dynamic_overwrite by purchase month; re-processes the latest purchase month and anything
+    newer.
+
+
+    Incremental by `purchase_month`: each run overwrites the newest month already loaded and any later months, so
+    late status changes inside the current month are picked up.'
+  config:
+    meta:
+      grain: one row per order_id
+      materialization: incremental, dynamic_overwrite by purchase month
+      refresh: re-processes the latest purchase month and anything newer
+      upstream: source raw_olist.orders
+      notes: 'Incremental by `purchase_month`: each run overwrites the newest month already loaded and any later
+        months, so late status changes inside the current month are picked up.'
+  columns:
+  - name: order_id
+    description: Order key.
+    data_tests:
+    - unique
+    - not_null
+  - name: customer_id
+    description: Customer key of this order.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_olist__customers')
+          field: customer_id
+  - name: status
+    description: Order status.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - created
+          - approved
+          - invoiced
+          - processing
+          - shipped
+          - delivered
+          - canceled
+          - unavailable
+  - name: purchased_at
+    description: When the order was placed.
+    data_tests: &id001
+    - not_null
+  - name: approved_at
+    description: When the payment was approved.
+  - name: delivered_to_carrier_at
+    description: When the order was handed to the carrier.
+  - name: delivered_to_customer_at
+    description: When the customer received it.
+  - name: estimated_delivery_at
+    description: Delivery date promised at purchase.
+  - name: purchase_month
+    description: First day of the purchase month (partition column).
+    data_tests: *id001

@@ -1,0 +1,28 @@
+# stg_olist__sellers: description, grain, columns, tests and metadata. Keep the columns in sync with stg_olist__sellers.sql.
+version: 2
+models:
+- name: stg_olist__sellers
+  description: 'Sellers with location.
+
+
+    **Grain:** one row per seller_id.
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per seller_id
+      materialization: table
+      refresh: full rebuild daily
+      upstream: source raw_olist.sellers
+  columns:
+  - name: seller_id
+    description: Seller key.
+    data_tests:
+    - unique
+    - not_null
+  - name: zip_code_prefix
+    description: Zip-code prefix (text).
+  - name: city
+    description: City, lower case.
+  - name: state
+    description: State code (UF).

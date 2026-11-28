@@ -1,0 +1,38 @@
+# stg_olist__products: description, grain, columns, tests and metadata. Keep the columns in sync with stg_olist__products.sql.
+version: 2
+models:
+- name: stg_olist__products
+  description: 'Product catalogue with cleaned column names.
+
+
+    **Grain:** one row per product_id.
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per product_id
+      materialization: table
+      refresh: full rebuild daily
+      upstream: source raw_olist.products
+  columns:
+  - name: product_id
+    description: Product key.
+    data_tests:
+    - unique
+    - not_null
+  - name: category_name_pt
+    description: Category name in Portuguese (null for some products).
+  - name: name_length
+    description: Characters in the product name (source column product_name_lenght).
+  - name: description_length
+    description: Characters in the description.
+  - name: photos
+    description: Number of published photos.
+  - name: weight_g
+    description: Weight in grams.
+  - name: length_cm
+    description: Length in cm.
+  - name: height_cm
+    description: Height in cm.
+  - name: width_cm
+    description: Width in cm.

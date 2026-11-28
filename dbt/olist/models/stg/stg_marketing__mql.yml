@@ -1,0 +1,42 @@
+# stg_marketing__mql: description, grain, columns, tests and metadata. Keep the columns in sync with stg_marketing__mql.sql.
+version: 2
+models:
+- name: stg_marketing__mql
+  description: 'Marketing qualified leads, one row per lead per landed batch.
+
+
+    **Grain:** one row per mql_load_key (mql_id + load_date).
+
+    **Refresh:** incremental, dynamic_overwrite by load_date; adds only batches newer than the latest loaded load_date.
+
+
+    Incremental by `load_date`: a run adds only batches newer than the newest one already loaded. Downstream models
+    take the newest batch per lead.'
+  config:
+    meta:
+      grain: one row per mql_load_key (mql_id + load_date)
+      materialization: incremental, dynamic_overwrite by load_date
+      refresh: adds only batches newer than the latest loaded load_date
+      upstream: source raw_ldz.olist_mql
+      notes: 'Incremental by `load_date`: a run adds only batches newer than the newest one already loaded. Downstream
+        models take the newest batch per lead.'
+  columns:
+  - name: mql_load_key
+    description: 'Surrogate key: mql_id + ''|'' + load_date.'
+    data_tests:
+    - unique
+    - not_null
+  - name: mql_id
+    description: Lead id. Repeats across batches when a batch re-delivers a lead.
+    data_tests: &id001
+    - not_null
+  - name: first_contact_date
+    description: Date of the first contact with the lead.
+    data_tests: *id001
+  - name: landing_page_id
+    description: Landing page the lead arrived on.
+  - name: origin
+    description: Marketing channel; 'unknown' when missing in the source.
+  - name: load_date
+    description: Batch the row was landed in (partition column).
+    data_tests: *id001
