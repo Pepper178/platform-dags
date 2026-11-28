@@ -1,0 +1,47 @@
+# stg_olist__order_payments: description, grain, columns, tests and metadata. Keep the columns in sync with stg_olist__order_payments.sql.
+version: 2
+models:
+- name: stg_olist__order_payments
+  description: 'Payments of each order (an order can be paid in several parts).
+
+
+    **Grain:** one row per payment_key (order_id + payment_sequential).
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per payment_key (order_id + payment_sequential)
+      materialization: table
+      refresh: full rebuild daily
+      upstream: source raw_olist.order_payments
+  columns:
+  - name: payment_key
+    description: 'Surrogate key: order_id + ''-'' + payment_sequential.'
+    data_tests:
+    - unique
+    - not_null
+  - name: order_id
+    description: Order key.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_olist__orders')
+          field: order_id
+  - name: payment_sequential
+    description: Sequence of the payment within the order.
+  - name: payment_type
+    description: Payment method.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - credit_card
+          - boleto
+          - voucher
+          - debit_card
+          - not_defined
+  - name: installments
+    description: Number of installments.
+  - name: amount
+    description: Amount paid (BRL).

@@ -1,0 +1,26 @@
+# stg_olist__product_category_translation: description, grain, columns, tests and metadata. Keep the columns in sync with stg_olist__product_category_translation.sql.
+version: 2
+models:
+- name: stg_olist__product_category_translation
+  description: 'Portuguese to English product category names.
+
+
+    **Grain:** one row per category_name_pt.
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per category_name_pt
+      materialization: table
+      refresh: full rebuild daily
+      upstream: source raw_olist.product_category_name_translation
+  columns:
+  - name: category_name_pt
+    description: Category name in Portuguese.
+    data_tests:
+    - unique
+    - not_null
+  - name: category_name_en
+    description: Category name in English.
+    data_tests:
+    - not_null

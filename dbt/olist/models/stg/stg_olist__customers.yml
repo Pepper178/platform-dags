@@ -1,0 +1,32 @@
+# stg_olist__customers: description, grain, columns, tests and metadata. Keep the columns in sync with stg_olist__customers.sql.
+version: 2
+models:
+- name: stg_olist__customers
+  description: 'Customers as they appear on orders, with the person-level id and location.
+
+
+    **Grain:** one row per customer_id (one per order).
+
+    **Refresh:** table; full rebuild daily.'
+  config:
+    meta:
+      grain: one row per customer_id (one per order)
+      materialization: table
+      refresh: full rebuild daily
+      upstream: source raw_olist.customers
+  columns:
+  - name: customer_id
+    description: Customer key on an order (one per order).
+    data_tests:
+    - unique
+    - not_null
+  - name: customer_unique_id
+    description: The person behind one or more customer_ids.
+    data_tests:
+    - not_null
+  - name: zip_code_prefix
+    description: First five digits of the zip code (text, keeps leading zeros).
+  - name: city
+    description: City, lower case.
+  - name: state
+    description: Brazilian state code (UF), upper case.

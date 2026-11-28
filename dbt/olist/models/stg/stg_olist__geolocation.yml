@@ -1,0 +1,36 @@
+# stg_olist__geolocation: description, grain, columns, tests and metadata. Keep the columns in sync with stg_olist__geolocation.sql.
+version: 2
+models:
+- name: stg_olist__geolocation
+  description: 'Average coordinates per zip-code prefix (the source has many rows per prefix).
+
+
+    **Grain:** one row per zip_code_prefix.
+
+    **Refresh:** table; full rebuild daily.
+
+
+    De-duplicated by averaging; use for maps and distance estimates, not exact addresses.'
+  config:
+    meta:
+      grain: one row per zip_code_prefix
+      materialization: table
+      refresh: full rebuild daily
+      upstream: source raw_olist.geolocation
+      notes: De-duplicated by averaging; use for maps and distance estimates, not exact addresses.
+  columns:
+  - name: zip_code_prefix
+    description: Zip-code prefix (5 digits, text).
+    data_tests:
+    - unique
+    - not_null
+  - name: latitude
+    description: Average latitude of the prefix.
+  - name: longitude
+    description: Average longitude of the prefix.
+  - name: city
+    description: A city name for the prefix (alphabetically first when several).
+  - name: state
+    description: State code (UF).
+  - name: source_rows
+    description: Source rows averaged into this prefix.

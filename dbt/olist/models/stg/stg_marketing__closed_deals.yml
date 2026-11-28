@@ -1,0 +1,57 @@
+# stg_marketing__closed_deals: description, grain, columns, tests and metadata. Keep the columns in sync with stg_marketing__closed_deals.sql.
+version: 2
+models:
+- name: stg_marketing__closed_deals
+  description: 'Leads that closed as sellers, one row per deal per landed batch.
+
+
+    **Grain:** one row per deal_load_key (mql_id + load_date).
+
+    **Refresh:** incremental, dynamic_overwrite by load_date; adds only batches newer than the latest loaded load_date.'
+  config:
+    meta:
+      grain: one row per deal_load_key (mql_id + load_date)
+      materialization: incremental, dynamic_overwrite by load_date
+      refresh: adds only batches newer than the latest loaded load_date
+      upstream: source raw_ldz.olist_closed_deals
+  columns:
+  - name: deal_load_key
+    description: 'Surrogate key: mql_id + ''|'' + load_date.'
+    data_tests:
+    - unique
+    - not_null
+  - name: mql_id
+    description: Lead that closed.
+    data_tests: &id001
+    - not_null
+  - name: seller_id
+    description: Seller account created for the lead.
+    data_tests: *id001
+  - name: sdr_id
+    description: Sales development representative.
+  - name: sr_id
+    description: Sales representative.
+  - name: won_at
+    description: When the deal was won.
+    data_tests: *id001
+  - name: business_segment
+    description: Seller's business segment.
+  - name: lead_type
+    description: Lead type (online/offline, size).
+  - name: lead_behaviour_profile
+    description: DISC profile noted by the SDR.
+  - name: has_company
+    description: Lead has a registered company (often null).
+  - name: has_gtin
+    description: Products have GTIN barcodes (often null).
+  - name: average_stock
+    description: Declared stock range (text range such as 5-20).
+  - name: business_type
+    description: reseller / manufacturer / other.
+  - name: declared_product_catalog_size
+    description: Declared catalogue size.
+  - name: declared_monthly_revenue
+    description: Declared monthly revenue (BRL).
+  - name: load_date
+    description: Batch the row was landed in (partition column).
+    data_tests: *id001
