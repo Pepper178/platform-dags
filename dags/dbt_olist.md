@@ -16,6 +16,8 @@ Builds the **olist** dbt project (`dbt/olist`) into Iceberg tables in StarRocks 
 re-process their newest month; `stg_marketing__mql` / `stg_marketing__closed_deals` add only new `load_date` batches;
 `fct_seller_funnel` upserts by `mql_id`. Everything else is rebuilt each run.
 
+**Recent changes**: `fct_orders.is_delivered` added (2026-11-28).
+
 **When a task fails**: open its log (kept in `s3://airflow-logs`). Model errors are dbt/SQL errors; test failures mean
 the data broke an expectation in the model's `.yml`. Fix in `dbt/olist`, merge to `main`; CI publishes to `deploy/dev`
 and Airflow picks it up within about a minute. Clear the failed task to retry.

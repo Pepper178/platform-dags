@@ -55,3 +55,7 @@ models:
     description: Days from purchase to delivery (null when not delivered).
   - name: is_late
     description: Delivered after the promised date (null when not delivered).
+  - name: is_delivered
+    description: The order reached the customer.
+    data_tests:
+    - not_null
