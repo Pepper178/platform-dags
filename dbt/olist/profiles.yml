@@ -1,0 +1,15 @@
+# Used by Airflow (Cosmos) inside the cluster and by CI (`dbt parse` needs no connection).
+# Local runs from a laptop: export DBT_STARROCKS_HOST=data-dev.pepper.io (TCP 9030 is admin-LAN only).
+olist:
+  target: dev
+  outputs:
+    dev:
+      type: starrocks
+      host: "{{ env_var('DBT_STARROCKS_HOST', 'starrocks-fe-service.starrocks.svc.cluster.local') }}"
+      port: 9030
+      username: dbt
+      password: "{{ env_var('DBT_STARROCKS_PASSWORD') }}"
+      catalog: warehouse
+      schema: stg
+      version: "4.1.8"
+      threads: 1

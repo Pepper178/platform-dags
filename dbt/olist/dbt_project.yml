@@ -1,6 +1,37 @@
-# Placeholder: filled in task 11.
+# Olist analytics on StarRocks + Iceberg (catalog `warehouse`, one Polaris namespace per layer).
+# Layers: stg (1:1 with sources) -> marts (business entities) -> cube (aggregates) -> rpt (consumer tables).
 name: olist
-version: "0.1.0"
+version: "1.0.0"
 config-version: 2
 profile: olist
+
 model-paths: ["models"]
+macro-paths: ["macros"]
+docs-paths: ["docs", "models"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "logs"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  olist:
+    +catalog: warehouse            # Iceberg catalog in StarRocks (via Polaris)
+    +materialized: table
+    stg:
+      +schema: stg                # StarRocks database inside catalog warehouse (see macros/generate_schema_name.sql)
+      +database: stg              # tells dbt-starrocks the model is in an external catalog
+      +meta: {layer: stg, owner: data-engineering}
+    marts:
+      +schema: marts                # StarRocks database inside catalog warehouse (see macros/generate_schema_name.sql)
+      +database: marts              # tells dbt-starrocks the model is in an external catalog
+      +meta: {layer: marts, owner: data-engineering}
+    cube:
+      +schema: cube                 # reserved word in StarRocks; dbt-starrocks quotes relation names
+      +database: cube               # tells dbt-starrocks the model is in an external catalog
+      +meta: {layer: cube, owner: data-engineering}
+    rpt:
+      +schema: rpt                # StarRocks database inside catalog warehouse (see macros/generate_schema_name.sql)
+      +database: rpt              # tells dbt-starrocks the model is in an external catalog
+      +meta: {layer: rpt, owner: data-engineering}
