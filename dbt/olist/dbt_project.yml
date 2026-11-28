@@ -1,0 +1,6 @@
+# Placeholder: filled in task 11.
+name: olist
+version: "0.1.0"
+config-version: 2
+profile: olist
+model-paths: ["models"]
