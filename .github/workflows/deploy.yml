@@ -1,0 +1,39 @@
+# On main: parse every dbt project and publish main + target/manifest.json to branch deploy/dev,
+# which Airflow's git-sync follows (Cosmos reads the manifest instead of running dbt at parse time).
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+env:
+  AIRFLOW_IMAGE: ghcr.io/pepper178/airflow:3.2.2-229591a
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: dbt parse -> target/manifest.json
+        run: |
+          for p in dbt/*/; do
+            docker run --rm -u "$(id -u):0" -e HOME=/tmp -e DBT_STARROCKS_PASSWORD=ci -v "$PWD:/repo" -w "/repo/$p" \
+              "$AIRFLOW_IMAGE" /opt/dbt-venv/bin/dbt parse --profiles-dir .
+            test -s "$p/target/manifest.json"
+          done
+      - name: Force-update deploy/dev = main + manifests
+        run: |
+          git config user.name "platform-dags CI"
+          git config user.email "noreply@github.com"
+          git add -f dbt/*/target/manifest.json
+          git commit -q -m "deploy: main@${GITHUB_SHA::7} + dbt manifests"
+          git push -q --force origin HEAD:refs/heads/deploy/dev
+          echo "deploy/dev -> $(git rev-parse --short HEAD) (main@${GITHUB_SHA::7})" >> "$GITHUB_STEP_SUMMARY"
