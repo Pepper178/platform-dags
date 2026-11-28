@@ -31,6 +31,8 @@ Never commit to `deploy/dev` by hand; CI overwrites it on every merge.
 | Roles | `platform-admins` → Admin, `data-engineers` → User (trigger/edit DAGs), `analysts` → Viewer |
 | dbt | dbt-core 1.12.7 + dbt-starrocks 1.12.2 in `/opt/dbt-venv` of the Airflow image, run by Cosmos (`ExecutionMode.LOCAL`) |
 | Warehouse | StarRocks `starrocks-fe-service.starrocks:9030` as user `dbt` (password from env `DBT_STARROCKS_PASSWORD`) |
+| Access (Ranger) | `dbt` reads `raw_olist`/`raw_ldz` and owns `warehouse`; `analysts` read `cube` and `rpt` only; `data-engineers` read everything. Policies: [platform-infra `.charts/ranger/files/policies/`](https://github.com/Pepper178/platform-infra/tree/main/.charts/ranger/files/policies). A new layer in `warehouse` needs no policy for dbt; for analysts, extend the `cube + rpt` policy. |
+| Ad-hoc SQL as yourself | `scripts/starrocks-token.sh` in platform-infra (Keycloak browser login), then a MySQL OpenID Connect client over TLS to `data-dev.pepper.io:9030` (details in the platform-infra README, *Data access*) |
 | Pools | `dbt` (4 slots): every dbt task uses it |
 | Task logs | `s3://airflow-logs` (Silo), readable in the UI after the pod is gone |
 
