@@ -1,0 +1,13 @@
+# Stub: ruff, DagBag import test, dbt parse/compile, sqlfluff arrive in task 11.
+name: dags-pr
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  pr-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: echo "placeholder checks (task 11)"
