@@ -1,0 +1,36 @@
+version: 2
+
+sources:
+  - name: raw_olist
+    description: '{{ doc("src_raw_olist") }}'
+    schema: raw_olist.olist          # StarRocks JDBC catalog raw_olist -> Postgres sample_olist, schema olist
+    meta: {owner: data-engineering, system: postgres sample_olist, loaded_by: "make seed-samples"}
+    tables:
+      - name: customers
+        description: One row per order-customer (customer_id); customer_unique_id identifies the person.
+      - name: geolocation
+        description: Zip-code prefix coordinates. Not unique; many rows per prefix.
+      - name: orders
+        description: One row per order with status and lifecycle timestamps.
+      - name: order_items
+        description: One row per item in an order (order_id, order_item_id).
+      - name: order_payments
+        description: One row per payment of an order (order_id, payment_sequential).
+      - name: order_reviews
+        description: Customer reviews. review_id repeats in the source.
+      - name: products
+        description: Product catalogue (category in Portuguese, dimensions).
+      - name: sellers
+        description: One row per seller.
+      - name: product_category_name_translation
+        description: Portuguese -> English category names.
+
+  - name: raw_ldz
+    description: '{{ doc("src_raw_ldz") }}'
+    schema: default_catalog.raw_ldz  # StarRocks views over FILES() on s3://ldz
+    meta: {owner: data-engineering, system: "landing zone s3://ldz", loaded_by: "make seed-samples"}
+    tables:
+      - name: olist_mql
+        description: Marketing qualified leads, one row per lead per landed batch (load_date).
+      - name: olist_closed_deals
+        description: Leads that became sellers, one row per deal per landed batch (load_date).
