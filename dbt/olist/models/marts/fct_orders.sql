@@ -42,7 +42,8 @@ select
     payments.paid_amount,
     reviews.review_score,
     datediff(orders.delivered_to_customer_at, orders.purchased_at) as delivery_days,
-    orders.delivered_to_customer_at > orders.estimated_delivery_at as is_late
+    orders.delivered_to_customer_at > orders.estimated_delivery_at as is_late,
+    orders.delivered_to_customer_at is not null as is_delivered
 from orders
 left join items on orders.order_id = items.order_id
 left join payments on orders.order_id = payments.order_id
