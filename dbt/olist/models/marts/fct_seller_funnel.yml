@@ -2,16 +2,7 @@
 version: 2
 models:
 - name: fct_seller_funnel
-  description: 'Marketing funnel per lead: first contact, closed deal and the seller''s first order.
-
-
-    **Grain:** one row per mql_id.
-
-    **Refresh:** incremental, iceberg_upsert on mql_id; upserts every lead daily.
-
-
-    Uses the custom `iceberg_upsert` strategy (macros/iceberg_upsert.sql): rows of leads in the run are deleted
-    and re-inserted, so a lead''s funnel status updates in place.'
+  description: '{{ doc("fct_seller_funnel") }}'
   config:
     meta:
       grain: one row per mql_id

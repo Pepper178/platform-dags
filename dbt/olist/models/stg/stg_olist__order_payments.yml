@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: stg_olist__order_payments
-  description: 'Payments of each order (an order can be paid in several parts).
-
-
-    **Grain:** one row per payment_key (order_id + payment_sequential).
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("stg_olist__order_payments") }}'
   config:
     meta:
       grain: one row per payment_key (order_id + payment_sequential)

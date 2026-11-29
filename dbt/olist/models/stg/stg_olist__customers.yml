@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: stg_olist__customers
-  description: 'Customers as they appear on orders, with the person-level id and location.
-
-
-    **Grain:** one row per customer_id (one per order).
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("stg_olist__customers") }}'
   config:
     meta:
       grain: one row per customer_id (one per order)

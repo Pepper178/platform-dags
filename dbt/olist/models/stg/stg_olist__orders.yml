@@ -2,17 +2,7 @@
 version: 2
 models:
 - name: stg_olist__orders
-  description: 'Orders with status and lifecycle timestamps.
-
-
-    **Grain:** one row per order_id.
-
-    **Refresh:** incremental, dynamic_overwrite by purchase month; re-processes the latest purchase month and anything
-    newer.
-
-
-    Incremental by `purchase_month`: each run overwrites the newest month already loaded and any later months, so
-    late status changes inside the current month are picked up.'
+  description: '{{ doc("stg_olist__orders") }}'
   config:
     meta:
       grain: one row per order_id

@@ -2,16 +2,7 @@
 version: 2
 models:
 - name: stg_marketing__mql
-  description: 'Marketing qualified leads, one row per lead per landed batch.
-
-
-    **Grain:** one row per mql_load_key (mql_id + load_date).
-
-    **Refresh:** incremental, dynamic_overwrite by load_date; adds only batches newer than the latest loaded load_date.
-
-
-    Incremental by `load_date`: a run adds only batches newer than the newest one already loaded. Downstream models
-    take the newest batch per lead.'
+  description: '{{ doc("stg_marketing__mql") }}'
   config:
     meta:
       grain: one row per mql_load_key (mql_id + load_date)

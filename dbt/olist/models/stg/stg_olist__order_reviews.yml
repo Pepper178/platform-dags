@@ -2,13 +2,7 @@
 version: 2
 models:
 - name: stg_olist__order_reviews
-  description: 'Customer reviews, de-duplicated to one review per order.
-
-
-    **Grain:** one row per review_key (review_id + order_id).
-
-    **Refresh:** incremental, dynamic_overwrite by review month; re-processes the latest review month and anything
-    newer.'
+  description: '{{ doc("stg_olist__order_reviews") }}'
   config:
     meta:
       grain: one row per review_key (review_id + order_id)

@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: stg_olist__product_category_translation
-  description: 'Portuguese to English product category names.
-
-
-    **Grain:** one row per category_name_pt.
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("stg_olist__product_category_translation") }}'
   config:
     meta:
       grain: one row per category_name_pt

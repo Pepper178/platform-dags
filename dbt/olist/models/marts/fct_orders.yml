@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: fct_orders
-  description: 'Orders with totals, payment, review and delivery performance.
-
-
-    **Grain:** one row per order_id.
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("fct_orders") }}'
   config:
     meta:
       grain: one row per order_id

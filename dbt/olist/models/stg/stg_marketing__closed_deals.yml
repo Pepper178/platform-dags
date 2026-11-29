@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: stg_marketing__closed_deals
-  description: 'Leads that closed as sellers, one row per deal per landed batch.
-
-
-    **Grain:** one row per deal_load_key (mql_id + load_date).
-
-    **Refresh:** incremental, dynamic_overwrite by load_date; adds only batches newer than the latest loaded load_date.'
+  description: '{{ doc("stg_marketing__closed_deals") }}'
   config:
     meta:
       grain: one row per deal_load_key (mql_id + load_date)

@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: dim_products
-  description: 'Products with the English category name.
-
-
-    **Grain:** one row per product_id.
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("dim_products") }}'
   config:
     meta:
       grain: one row per product_id

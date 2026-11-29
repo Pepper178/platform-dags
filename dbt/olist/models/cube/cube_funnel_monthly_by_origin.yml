@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: cube_funnel_monthly_by_origin
-  description: 'Monthly marketing funnel by channel: leads, won deals, conversion and speed.
-
-
-    **Grain:** one row per contact_month x origin.
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("cube_funnel_monthly_by_origin") }}'
   config:
     meta:
       grain: one row per contact_month x origin

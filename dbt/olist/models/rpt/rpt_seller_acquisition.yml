@@ -2,15 +2,7 @@
 version: 2
 models:
 - name: rpt_seller_acquisition
-  description: 'Seller acquisition per month and segment: deals won, declared revenue, activation.
-
-
-    **Grain:** one row per won_month x business_segment.
-
-    **Refresh:** table; full rebuild daily.
-
-
-    Consumer contract: column names and meaning are stable; add columns rather than changing them.'
+  description: '{{ doc("rpt_seller_acquisition") }}'
   config:
     meta:
       grain: one row per won_month x business_segment
