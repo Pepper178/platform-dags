@@ -43,13 +43,19 @@ raw_olist (Postgres sample_olist, JDBC)    raw_ldz (landed CSVs, FILES() views)
 
 ## Running locally
 
-Needs network access to StarRocks (`data-dev.pepper.io:9030`, admin LAN) and the password of user `dbt`
-(Vault `platform/starrocks/dbt`). Using the Airflow image, from the repo root:
+Needs network access to StarRocks (`<host>:9030`, admin network) and the password of user `dbt`
+(Vault `platform/starrocks/dbt`). Using the Airflow image (`<airflow-image>`, see the repo README), from the repo root:
 
 ```bash
-docker run --rm -u "$(id -u):0" -e HOME=/tmp -e DBT_STARROCKS_PASSWORD=... -e DBT_STARROCKS_HOST=data-dev.pepper.io \
-  -v "$PWD:/repo" -w /repo/dbt/olist ghcr.io/pepper178/airflow:3.2.2-229591a \
+docker run --rm -u "$(id -u):0" -e HOME=/tmp -e DBT_STARROCKS_PASSWORD=... -e DBT_STARROCKS_HOST=<host> \
+  -v "$PWD:/repo" -w /repo/dbt/olist <airflow-image> \
   /opt/dbt-venv/bin/dbt build --profiles-dir . -s <model>+          # add --full-refresh to rebuild an incremental model
 ```
 
-Writes go to the shared dev warehouse: build only the models you are changing (`-s <model>+`).
+Writes go to the shared warehouse: build only the models you are changing (`-s <model>+`). Read a table's doc page
+(`models/<layer>/<model>.md`) before changing it: it lists what uses the table and how its incremental logic behaves.
+
+## Starting from an empty warehouse
+
+The first run creates every table (incremental models build in full). Tests that compare two models run after both
+exist (Cosmos `should_detach_multiple_parents_tests`), so a fresh environment goes green on its first run.
