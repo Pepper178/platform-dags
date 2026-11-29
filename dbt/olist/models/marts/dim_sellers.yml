@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: dim_sellers
-  description: 'Sellers with location and, when they came through marketing, their acquisition lead.
-
-
-    **Grain:** one row per seller_id.
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("dim_sellers") }}'
   config:
     meta:
       grain: one row per seller_id

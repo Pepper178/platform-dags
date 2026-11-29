@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: stg_olist__order_items
-  description: 'Items of each order with product, seller and price.
-
-
-    **Grain:** one row per order_item_key (order_id + order_item_id).
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("stg_olist__order_items") }}'
   config:
     meta:
       grain: one row per order_item_key (order_id + order_item_id)

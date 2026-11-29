@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: dim_customers
-  description: 'Customers with location and coordinates.
-
-
-    **Grain:** one row per customer_id.
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("dim_customers") }}'
   config:
     meta:
       grain: one row per customer_id

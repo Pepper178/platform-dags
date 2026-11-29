@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: fct_order_items
-  description: 'Order items with product category, seller and customer location.
-
-
-    **Grain:** one row per order_item_key.
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("fct_order_items") }}'
   config:
     meta:
       grain: one row per order_item_key

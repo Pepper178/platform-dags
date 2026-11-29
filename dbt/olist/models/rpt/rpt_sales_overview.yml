@@ -2,15 +2,7 @@
 version: 2
 models:
 - name: rpt_sales_overview
-  description: 'Monthly sales overview: orders, revenue, ticket, delivery and satisfaction.
-
-
-    **Grain:** one row per purchase_month.
-
-    **Refresh:** table; full rebuild daily.
-
-
-    Consumer contract: column names and meaning are stable; add columns rather than changing them.'
+  description: '{{ doc("rpt_sales_overview") }}'
   config:
     meta:
       grain: one row per purchase_month

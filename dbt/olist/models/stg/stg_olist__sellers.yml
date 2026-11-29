@@ -2,12 +2,7 @@
 version: 2
 models:
 - name: stg_olist__sellers
-  description: 'Sellers with location.
-
-
-    **Grain:** one row per seller_id.
-
-    **Refresh:** table; full rebuild daily.'
+  description: '{{ doc("stg_olist__sellers") }}'
   config:
     meta:
       grain: one row per seller_id
