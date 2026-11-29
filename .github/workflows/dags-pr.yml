@@ -25,8 +25,8 @@ jobs:
           docker run --rm -u "$(id -u):0" -e HOME=/tmp -v "$PWD:/repo" -w /repo "$PYTHON_IMAGE" sh -ec "
             pip -q install --user --no-warn-script-location ruff==$RUFF_VERSION sqlfluff==$SQLFLUFF_VERSION
             export PATH=\$HOME/.local/bin:\$PATH
-            ruff check dags
-            ruff format --check dags
+            ruff check dags scripts
+            ruff format --check dags scripts
             sqlfluff lint dbt/*/models --disable-progress-bar"
 
   dbt-and-dags:
@@ -40,6 +40,8 @@ jobs:
             docker run --rm -u "$(id -u):0" -e HOME=/tmp -e DBT_STARROCKS_PASSWORD=ci -v "$PWD:/repo" -w "/repo/$p" \
               "$AIRFLOW_IMAGE" /opt/dbt-venv/bin/dbt parse --profiles-dir .
           done
+      - name: model docs (every model has <model>.yml + <model>.md doc block)
+        run: for p in dbt/*/; do python3 scripts/check_model_docs.py "$p"; done
       - name: DagBag import test
         run: |
           docker run --rm -u "$(id -u):0" -e HOME=/tmp -e PYTHONPATH=/repo/dags -e AIRFLOW__CORE__LOAD_EXAMPLES=False \

@@ -24,7 +24,7 @@ raw_olist (Postgres sample_olist, JDBC)    raw_ldz (landed CSVs, FILES() views)
 |---|---|
 | `dbt_project.yml` | Catalog `warehouse`; per layer `+schema` (the StarRocks database) and `+database` (marks the external catalog for dbt-starrocks). |
 | `profiles.yml` | One profile `olist`, target `dev`; host defaults to the in-cluster FE service, override with `DBT_STARROCKS_HOST`. |
-| `models/<layer>/<model>.sql` + `.yml` | The model and its docs, tests and `meta`. |
+| `models/<layer>/<model>.sql` + `.yml` + `.md` | The model; its columns, tests and `meta`; its doc page (`{% docs <model> %}`: grain, lineage, access, caveats, how to change it). Start reading a table at its `.md`. |
 | `models/sources/` | Source declarations + docs. |
 | `macros/iceberg_upsert.sql` | Custom incremental strategy: delete rows whose key is in the batch, then insert (single or composite key). |
 | `macros/generate_schema_name.sql` | Uses `+schema` as-is (no `stg_` prefix): the schema is the StarRocks database. |
