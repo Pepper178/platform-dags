@@ -41,6 +41,7 @@ Never commit to `deploy/dev` by hand; CI overwrites it on every merge.
 | Access (Ranger) | `dbt` reads `raw_olist`/`raw_ldz` and owns `warehouse`; `analysts` read `cube` and `rpt` only; `data-engineers` read everything. Policies: platform-infra `.charts/ranger/files/policies/`. A new layer in `warehouse` needs no policy for dbt; for analysts, extend the `cube + rpt` policy. |
 | Pools | `dbt` (4 slots, defined in platform-infra `manifests/airflow/airflow-pools-configmap.yaml`): every dbt task uses it |
 | Task logs | `s3://airflow-logs` (Silo), readable in the UI after the pod is gone |
+| Run artifacts | every dbt task's `target/` (run_results.json, compiled/executed SQL, manifest) as a tarball in `s3://dbt-artifacts/<dag_id>/<run_id>/<task_id>/<try>/`, also for failed tasks; kept 30 days. Fetch: Silo console (`/silo/`) or `mc cp` with the Airflow S3 user |
 | Ad-hoc SQL as yourself | platform-infra `scripts/starrocks-token.sh` (Keycloak browser login), then a MySQL OpenID Connect client over TLS to `<host>:9030` (platform-infra README, *Data access*) |
 
 ## Run things locally

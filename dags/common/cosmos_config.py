@@ -11,6 +11,7 @@ from pathlib import Path
 
 from cosmos import ExecutionConfig, ProfileConfig, ProjectConfig, RenderConfig
 from cosmos.constants import ExecutionMode, LoadMode
+from cosmos.io import upload_to_aws_s3
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DBT_EXECUTABLE = "/opt/dbt-venv/bin/dbt"
@@ -40,3 +41,20 @@ EXECUTION_CONFIG = ExecutionConfig(execution_mode=ExecutionMode.LOCAL, dbt_execu
 # runs after ALL of those models. Without this, Cosmos attaches such a test to one parent's test task, which then
 # fails on an empty warehouse ("Unknown table") or checks a stale table on later runs.
 RENDER_CONFIG = RenderConfig(load_method=LoadMode.DBT_MANIFEST, should_detach_multiple_parents_tests=True)
+
+# Run artifacts: after every dbt task (also when it fails), Cosmos uploads the task's dbt target/ folder
+# (run_results.json, manifest.json, compiled and run SQL) as one tarball to
+# s3://dbt-artifacts/<dag_id>/<run_id>/<task_id>/<try_number>/. Connection silo_logs = Airflow's Silo user
+# (also used for task logs). Objects expire after 30 days (platform-infra manifests/storage).
+ARTIFACTS_BUCKET = "dbt-artifacts"
+ARTIFACTS_CONN_ID = "silo_logs"
+
+
+def operator_args(**extra) -> dict:
+    """operator_args for every dbt DAG: no `dbt deps` at run time, artifacts uploaded to s3://dbt-artifacts."""
+    return {
+        "install_deps": False,
+        "callback": upload_to_aws_s3,
+        "callback_args": {"aws_conn_id": ARTIFACTS_CONN_ID, "bucket_name": ARTIFACTS_BUCKET, "use_tarball": True},
+        **extra,
+    }
