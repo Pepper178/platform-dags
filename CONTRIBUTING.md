@@ -18,15 +18,22 @@ the rest with the checklist at the bottom.
 Model file name = table name. Columns: `snake_case`; `<entity>_id` for keys, `*_at` for timestamps, `*_date` for
 dates, `is_*`/`has_*` for booleans, `*_key` for surrogate keys.
 
-**Every model has a `<model>.yml` next to its `.sql`** with:
+**Every model has a `<model>.yml` and a `<model>.md` next to its `.sql`** (CI: `scripts/check_model_docs.py`).
 
-- `description`: what it is, **Grain**, **Refresh**, and any caveat;
+`<model>.md` holds the doc block `{% docs <model> %}...{% enddocs %}`, the human-readable page of the table (shown by
+`dbt docs` and readable on GitHub). Copy a neighbour's and adapt it; required sections: a one-line summary, the table
+(**Layer**, **Grain**, **Materialization**, **Refresh**, **Built from**, **Used by**, **Who can read it**),
+**How it is built**, **Good to know** (caveats, incremental behaviour), **Changing it:**, and a query example.
+
+`<model>.yml` holds the machine-readable part:
+
+- `description: '{{ doc("<model>") }}'` (the doc block above, nothing else);
 - `config.meta`: `grain`, `materialization`, `refresh`, `upstream`, optional `notes` (plus the layer/owner from `dbt_project.yml`);
 - **every column** described; a primary key with `unique` + `not_null`; `relationships` to parents;
   `accepted_values` for small enums.
 
-Longer explanations go in `{% docs name %}...{% enddocs %}` blocks in a `.md` file in the same folder, referenced
-as `'{{ doc("name") }}'`. Sources are declared once in `models/sources/_sources.yml`.
+Keep the `.md`, the `.yml` columns and the `.sql` in sync in the same PR. Sources are declared once in
+`models/sources/_sources.yml` (doc blocks in `_sources.md`).
 
 **SQL style** (sqlfluff, dialect `starrocks`): lowercase; import CTEs (`select * from {{ ref(...) }}`) first, then logic
 CTEs, then a final `select` with explicit columns; never hard-code catalogs/databases (always `ref()`/`source()`);
@@ -56,7 +63,7 @@ quote nothing by hand (`cube` is a reserved word, dbt-starrocks quotes it).
 ## Pull request checklist
 
 - [ ] CI green (`pr-checks`).
-- [ ] New/changed models have their `.yml` updated: description with grain and refresh, every column, tests, `meta`.
+- [ ] New/changed models have their `.md` (doc page) and `.yml` (every column, tests, `meta`) updated.
 - [ ] New/changed DAGs have their `.md` updated.
 - [ ] Ran the affected models locally (`dbt build -s <model>+`) or explained why not.
 - [ ] `rpt` contract unchanged, or the change is announced to its consumers.
