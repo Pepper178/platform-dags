@@ -1,4 +1,5 @@
-# PR checks: ruff, sqlfluff, dbt parse and a DagBag import test inside the real Airflow image.
+# PR checks: ruff, sqlfluff, dbt parse, model docs, README contents/links and a DagBag import test inside the real
+# Airflow image.
 # `pr-checks` is the required status check (branch protection).
 name: dags-pr
 
@@ -42,6 +43,8 @@ jobs:
           done
       - name: model docs (every model has <model>.yml + <model>.md doc block)
         run: for p in dbt/*/; do python3 scripts/check_model_docs.py "$p"; done
+      - name: README numbering, contents lists and links (fix locally with python3 scripts/md_toc.py)
+        run: python3 scripts/md_toc.py --check
       - name: DagBag import test
         run: |
           docker run --rm -u "$(id -u):0" -e HOME=/tmp -e PYTHONPATH=/repo/dags -e AIRFLOW__CORE__LOAD_EXAMPLES=False \
