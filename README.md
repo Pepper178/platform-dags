@@ -68,7 +68,7 @@ Never commit to `deploy/dev` by hand; CI overwrites it on every merge.
 | Pools | `dbt` (4 slots, defined in platform-infra `manifests/airflow/airflow-pools-configmap.yaml`): every dbt task uses it |
 | Task logs | `s3://airflow-logs` (Silo), readable in the UI after the pod is gone |
 | Run artifacts | every dbt task's `target/` (run_results.json, compiled/executed SQL, manifest) as a tarball in `s3://dbt-artifacts/<dag_id>/<run_id>/<task_id>/<try>/`, also for failed tasks; kept 30 days. Fetch: Silo console (`/silo/`) or `mc cp` with the Airflow S3 user |
-| Ad-hoc SQL as yourself | platform-infra `scripts/starrocks-token.sh` (Keycloak browser login), then a MySQL OpenID Connect client over TLS to `<host>:9030` (platform-infra README, *Data access*) |
+| Ad-hoc SQL as yourself | your platform (LDAP) username and password, over TLS, to `<host>:9030` (DBeaver, mysql, Python: platform-infra README, *SQL clients*); BI: Metabase at `https://<host>/metabase` with the same login |
 
 <sub>[↑ Contents](#contents)</sub>
 
