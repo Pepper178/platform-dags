@@ -1,8 +1,10 @@
 # platform-dags
 
 Airflow DAGs and dbt projects of the data platform. Airflow (deployed by platform-infra, same GitHub owner) follows
-branch **`deploy/dev`** of this repo with git-sync; CI builds that branch from `main`. Conventions every change
-follows: [CONTRIBUTING.md](CONTRIBUTING.md).
+branch **`deploy/dev`** of this repo with git-sync; CI builds that branch from `main`. platform-compose (same owner),
+the Docker Compose edition of the platform, follows the same branch the same way and runs this code unchanged
+([A whole platform on one machine](#47-a-whole-platform-on-one-machine)). Conventions every change follows:
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 Placeholders: `<host>` = the platform's hostname, `<org>` = the GitHub owner (images are `ghcr.io/<org>/...`),
 `<airflow-image>` = the Airflow image in use (`AIRFLOW_IMAGE` in `.github/workflows/*.yml`, kept equal to
@@ -24,6 +26,7 @@ Section numbers and the contents list are generated: edit headings, then run `py
   - [4.4 DAG import test](#44-dag-import-test)
   - [4.5 Docs checks](#45-docs-checks)
   - [4.6 Lint and auto-fix](#46-lint-and-auto-fix)
+  - [4.7 A whole platform on one machine](#47-a-whole-platform-on-one-machine)
 - [5. Conventions](#5-conventions)
 
 <!-- /toc -->
@@ -47,7 +50,8 @@ Section numbers and the contents list are generated: edit headings, then run `py
    `.md` doc page), and a DagBag import test inside the real Airflow image (every DAG must have `doc_md`).
 3. Merge (rebase). CI (`deploy`) runs `dbt parse` and force-updates **`deploy/dev`** = `main` +
    `dbt/*/target/manifest.json`.
-4. git-sync pulls `deploy/dev` (every 30 s); Airflow re-parses the DAGs, usually within about a minute of the merge.
+4. git-sync pulls `deploy/dev` (every 30 s, on the cluster and in platform-compose alike); Airflow re-parses the
+   DAGs, usually within about a minute of the merge.
    **No image rebuild** is needed for DAG or model changes. Python or dbt package changes are image changes:
    platform-images `airflow/` (then bump `AIRFLOW_IMAGE` here too).
 
@@ -56,6 +60,11 @@ Never commit to `deploy/dev` by hand; CI overwrites it on every merge.
 <sub>[↑ Contents](#contents)</sub>
 
 ## 3. Runtime facts
+
+On the cluster (platform-infra). platform-compose differs in a few rows: LocalExecutor (tasks run in the scheduler
+container), a local `admin` login instead of Keycloak, StarRocks host `starrocks-fe` (env `DBT_STARROCKS_HOST`),
+native StarRocks roles instead of Ranger, and the `dbt` pool defined in its `config/airflow/pools.json` (keep it
+equal to the cluster's). DAGs must not depend on any of these differences.
 
 | | |
 |---|---|
@@ -125,6 +134,31 @@ docker run --rm -u "$(id -u):0" -e HOME=/tmp -v "$PWD:/repo" -w /repo ghcr.io/<o
 ```
 
 Auto-fix formatting: `ruff check --fix dags scripts && ruff format dags scripts` and `sqlfluff fix dbt/*/models`.
+
+### 4.7 A whole platform on one machine
+
+platform-compose runs the full stack (Postgres, Silo, Polaris, StarRocks, Airflow, Metabase) with Docker Compose,
+same images, same names. Its Airflow syncs this repo with git-sync like the cluster does. Use it to run a DAG end to
+end without the cluster:
+
+```bash
+git clone git@github.com:<org>/platform-compose.git && cd platform-compose
+make up && make seed-samples       # then trigger the DAG in Airflow (http://localhost:8080)
+```
+
+To try your work before merging, git-sync needs a branch that contains `dbt/<project>/target/manifest.json`
+(`deploy/dev` is the only branch CI writes manifests to, and `target/` is gitignored). Push a throw-away branch,
+never your PR branch (the manifest would end up in `main`):
+
+```bash
+git switch -c try/<name>                 # from your feature branch
+# dbt parse (see "dbt parse" above), then:
+git add -f dbt/*/target/manifest.json && git commit -m "try: manifest" && git push -u origin try/<name>
+git switch -                             # back to your feature branch
+```
+
+Then set `DAGS_REF=try/<name>` in platform-compose's `.env` and run `make up`. When done, remove the line (back to
+`deploy/dev`), `make up`, and delete the branch: `git push origin --delete try/<name>`.
 
 <sub>[↑ Contents](#contents)</sub>
 
