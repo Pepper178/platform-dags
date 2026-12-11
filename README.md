@@ -143,7 +143,7 @@ end without the cluster:
 
 ```bash
 git clone git@github.com:<org>/platform-compose.git && cd platform-compose
-make up && make seed-samples       # then trigger the DAG in Airflow (http://localhost:8080)
+make up && make seed-samples       # then trigger the DAG in Airflow (http://data.localhost/airflow)
 ```
 
 To try your work before merging, git-sync needs a branch that contains `dbt/<project>/target/manifest.json`
