@@ -1,5 +1,5 @@
 # Used by Airflow (Cosmos) inside the cluster and by CI (`dbt parse` needs no connection).
-# Local runs from a laptop: export DBT_STARROCKS_HOST=data-dev.pepper.io (TCP 9030 is admin-LAN only).
+# Local runs from a laptop: export DBT_STARROCKS_HOST=<your platform host> (TCP 9030).
 olist:
   target: dev
   outputs:
