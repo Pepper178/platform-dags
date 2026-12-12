@@ -15,7 +15,7 @@ Airflow's DAG folder (git-sync of branch `deploy/dev`, `subPath: dags`). Convent
 
 | File | What |
 |---|---|
-| `dbt_olist.py` + `dbt_olist.md` | Builds the dbt project `olist` daily at 02:00 UTC (Cosmos `DbtDag`: per model a `run` and a `test` task; tests that reference several models, e.g. `relationships`, are separate tasks after all of those models). |
+| `dbt_olist.py` + `dbt_olist.md` | Builds the dbt project `olist` on the cron in the Airflow Variable `dbt_olist_schedule` (not set = manual runs only; Cosmos `DbtDag`: per model a `run` and a `test` task; tests that reference several models, e.g. `relationships`, are separate tasks after all of those models). |
 | `common/cosmos_config.py` | Shared Cosmos config: project/profile paths, dbt executable `/opt/dbt-venv/bin/dbt`, manifest-based rendering, multi-parent tests detached (`should_detach_multiple_parents_tests`), `operator_args()` (artifact upload). |
 
 <sub>[↑ Contents](#contents)</sub>
