@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AIRFLOW_IMAGE: ghcr.io/pepper178/airflow:3.2.2-56e683c
+  AIRFLOW_IMAGE: ghcr.io/pepper178/airflow:3.2.2-416baa0
 
 jobs:
   deploy-dev:
