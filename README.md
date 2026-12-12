@@ -62,13 +62,13 @@ Never commit to `deploy/dev` by hand; CI overwrites it on every merge.
 ## 3. Runtime facts
 
 On the cluster (platform-infra). platform-compose differs in a few rows: LocalExecutor (tasks run in the scheduler
-container), a local `admin` login instead of Keycloak, StarRocks host `starrocks-fe` (env `DBT_STARROCKS_HOST`),
+container), a local `admin` login instead of LDAP, StarRocks host `starrocks-fe` (env `DBT_STARROCKS_HOST`),
 native StarRocks roles instead of Ranger, and the `dbt` pool defined in its `config/airflow/pools.json` (keep it
 equal to the cluster's). DAGs must not depend on any of these differences.
 
 | | |
 |---|---|
-| Airflow | 3.x, KubernetesExecutor (one pod per task), UI `https://<host>/airflow`, login via Keycloak |
+| Airflow | 3.x, KubernetesExecutor (one pod per task), UI `https://<host>/airflow`, login with the LDAP account |
 | Roles | `platform-admins` → Admin, `data-engineers` → User (trigger/edit DAGs), `analysts` → Viewer |
 | dbt | dbt-core + dbt-starrocks in `/opt/dbt-venv` of the Airflow image, run by Cosmos (`ExecutionMode.LOCAL`); pins in platform-images `airflow/requirements-dbt.txt` |
 | Task layout | per model a `run` and a `test` task; tests that reference several models (`relationships`) are their own task after all of them |
@@ -102,7 +102,7 @@ docker run --rm -u "$(id -u):0" -e HOME=/tmp -e DBT_STARROCKS_PASSWORD=ci -v "$P
 
 ### 4.3 dbt build
 
-Against the shared warehouse (admin network, password of user `dbt`):
+Against the shared warehouse (password of user `dbt`):
 [Running locally](dbt/olist/README.md#4-running-locally) in the project's README.
 
 ### 4.4 DAG import test
