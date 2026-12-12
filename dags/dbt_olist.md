@@ -6,7 +6,7 @@ models (e.g. `relationships` from a fact to a dimension) is its own task and run
 
 | | |
 |---|---|
-| Schedule | daily 02:00 UTC, no catch-up, one run at a time |
+| Schedule | cron from the Airflow Variable `dbt_olist_schedule` (e.g. `0 2 * * *`, UTC); not set = manual runs only. No catch-up, one run at a time |
 | Owner | data-engineering |
 | Pool | `dbt` (4 slots): at most 4 models run at once |
 | Retries | 1 (after 2 min) |

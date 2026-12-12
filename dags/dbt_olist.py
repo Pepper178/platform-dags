@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from pathlib import Path
+
 from airflow.sdk import Variable
 from cosmos import DbtDag
 
@@ -21,7 +22,7 @@ dbt_olist = DbtDag(
     execution_config=EXECUTION_CONFIG,
     render_config=RENDER_CONFIG,
     operator_args=operator_args(),
-    schedule=Variable.get("dbt_olist_schedule",None),
+    schedule=Variable.get("dbt_olist_schedule", None),
     start_date=datetime(2026, 11, 1),
     catchup=False,
     max_active_runs=1,
